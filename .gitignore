@@ -1,0 +1,4 @@
+model/
+__pycache__/
+*.bak
+.streamlit/secrets.toml
