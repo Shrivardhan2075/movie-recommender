@@ -1,5 +1,7 @@
 import ast
+import os
 import pickle
+import runpy
 from concurrent.futures import ThreadPoolExecutor
 from html import escape
 
@@ -54,8 +56,11 @@ def fetch_poster(movie_id):
         return None
 
 # load the model once, not on every click
-@st.cache_resource(show_spinner='Loading movies...')
+@st.cache_resource(show_spinner='Loading movies... (the first launch takes a little longer)')
 def load_data():
+    # the model is too big for GitHub, so build it if it is not there (e.g. on a new server)
+    if not (os.path.exists('model/movie_list.pkl') and os.path.exists('model/similarity.pkl')):
+        runpy.run_path('build_model.py')
     with open('model/movie_list.pkl', 'rb') as f:
         movies = pickle.load(f).reset_index(drop=True)
     with open('model/similarity.pkl', 'rb') as f:
